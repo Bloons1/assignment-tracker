@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Assignment Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Assignment Tracker</h1>
+      <p class="subtext">Custom classes, pins, editing, and sorting.</p>
+    </div>
+
+    <div class="actions">
+      <button id="clearAllBtn" class="btn btn-ghost" type="button" title="Deletes everything (todo + completed + classes)">
+        Clear All
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Add Assignment -->
+    <section class="card card-glow">
+      <div class="card-head">
+        <h2>Add Assignment</h2>
+        <button id="manageClassesBtn" class="btn btn-ghost" type="button" title="Create / edit your class list">
+          Manage Classes
+        </button>
+      </div>
+
+      <form id="assignmentForm" class="form">
+        <div class="field">
+          <label for="classSelect">Class</label>
+          <select id="classSelect" required></select>
+        </div>
+
+        <div class="field grow">
+          <label for="title">Assignment Name</label>
+          <input id="title" type="text" placeholder="e.g., Chapter 12 notes" required maxlength="80"/>
+        </div>
+
+        <div class="field">
+          <label for="due">Due Date</label>
+          <input id="due" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="dueTime">Due Time (optional)</label>
+          <input id="dueTime" type="time" />
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <input id="notes" type="text" placeholder="e.g., submit on GC, 10 pts" maxlength="120"/>
+        </div>
+
+        <div class="field">
+          <label class="invisible">Submit</label>
+          <button class="btn btn-primary" type="submit">Add</button>
+        </div>
+      </form>
+
+      <div class="hint">
+        Tip: Use “pin” for stuff you absolutely can’t forget.
+      </div>
+    </section>
+
+    <!-- To-Do -->
+    <section class="card lift">
+      <div class="card-head">
+        <h2>To-Do</h2>
+        <div class="small">
+          <label class="inline">
+            <input id="hidePastDue" type="checkbox" />
+            Hide past-due
+          </label>
+
+          <select id="filterClass">
+            <option value="ALL" selected>All classes</option>
+          </select>
+
+          <select id="sortMode" title="Sort">
+            <option value="PIN_DUE" selected>Sort: Pinned → Due date</option>
+            <option value="DUE">Sort: Due date</option>
+            <option value="CLASS">Sort: Class</option>
+            <option value="CREATED">Sort: Recently added</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table" aria-label="To-do assignments table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Assignment Name</th>
+              <th>Due</th>
+              <th>Notes</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="todoBody"></tbody>
+        </table>
+      </div>
+
+      <p id="todoEmpty" class="empty">No assignments here. That’s either amazing or suspicious.</p>
+    </section>
+
+    <!-- Completed -->
+    <section class="card lift">
+      <div class="card-head">
+        <h2>Completed</h2>
+        <div class="small">
+          <button id="clearCompletedBtn" class="btn btn-ghost" type="button">Clear Completed</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table" aria-label="Completed assignments table">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Assignment Name</th>
+              <th>Was Due</th>
+              <th>Notes</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="doneBody"></tbody>
+        </table>
+      </div>
+
+      <p id="doneEmpty" class="empty">Nothing completed yet. Lock in.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Saved locally in your browser (no account needed).</span>
+  </footer>
+
+  <!-- Floating Appearance Button -->
+  <button id="appearanceBtn" class="fab" type="button" aria-label="Open appearance menu" title="Appearance">
+    🎛️
+  </button>
+
+  <div id="appearanceBackdrop" class="backdrop" hidden></div>
+
+  <aside id="appearancePanel" class="panel" hidden aria-label="Appearance settings">
+    <div class="panel-header">
+      <h3>Appearance</h3>
+      <button id="closeAppearanceBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="panel-section">
+      <p class="panel-label">Accent color</p>
+      <div class="swatches" role="group" aria-label="Accent color swatches">
+        <button class="swatch" data-accent="#2b61ff" style="--sw:#2b61ff" aria-label="Blue"></button>
+        <button class="swatch" data-accent="#00f5ff" style="--sw:#00f5ff" aria-label="Cyan"></button>
+        <button class="swatch" data-accent="#a855f7" style="--sw:#a855f7" aria-label="Purple"></button>
+        <button class="swatch" data-accent="#22c55e" style="--sw:#22c55e" aria-label="Green"></button>
+        <button class="swatch" data-accent="#ff3b3b" style="--sw:#ff3b3b" aria-label="Red"></button>
+        <button class="swatch" data-accent="#ff8c2a" style="--sw:#ff8c2a" aria-label="Orange"></button>
+        <button class="swatch" data-accent="#ffd166" style="--sw:#ffd166" aria-label="Gold"></button>
+        <button class="swatch" data-accent="#ff4fd8" style="--sw:#ff4fd8" aria-label="Pink"></button>
+      </div>
+
+      <div class="panel-row">
+        <label class="inline">
+          <input id="reduceMotion" type="checkbox" />
+          Reduce motion
+        </label>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <button id="resetThemeBtn" class="btn btn-ghost" type="button">Reset to default</button>
+    </div>
+  </aside>
+
+  <!-- Classes Modal -->
+  <div id="classesBackdrop" class="backdrop" hidden></div>
+  <aside id="classesPanel" class="panel panel-wide" hidden aria-label="Manage classes">
+    <div class="panel-header">
+      <h3>Manage Classes</h3>
+      <button id="closeClassesBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="panel-section">
+      <form id="classForm" class="class-form">
+        <div class="field">
+          <label for="className">Class name</label>
+          <input id="className" type="text" placeholder="e.g., AP CSA" maxlength="30" required />
+        </div>
+        <div class="field">
+          <label for="classCode">Short label</label>
+          <input id="classCode" type="text" placeholder="e.g., CSA" maxlength="8" required />
+        </div>
+        <div class="field">
+          <label for="classColor">Color</label>
+          <input id="classColor" type="color" value="#00f5ff" />
+        </div>
+        <div class="field">
+          <label class="invisible">Add</label>
+          <button class="btn btn-primary" type="submit">Add Class</button>
+        </div>
+      </form>
+
+      <div class="hint" style="margin-top:10px;">
+        Your assignments are linked to these. If you delete a class, old assignments stay but show “Unknown class”.
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="table-wrap">
+        <table class="table" aria-label="Classes table">
+          <thead>
+            <tr>
+              <th>Color</th>
+              <th>Class name</th>
+              <th>Short label</th>
+              <th class="th-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="classesBody"></tbody>
+        </table>
+      </div>
+      <p id="classesEmpty" class="empty">No classes yet. Add one above.</p>
+    </div>
+  </aside>
+
+  <!-- Edit Assignment Modal -->
+  <div id="editBackdrop" class="backdrop" hidden></div>
+  <aside id="editPanel" class="panel panel-wide" hidden aria-label="Edit assignment">
+    <div class="panel-header">
+      <h3>Edit Assignment</h3>
+      <button id="closeEditBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="panel-section">
+      <form id="editForm" class="class-form">
+        <input id="editId" type="hidden" />
+        <input id="editList" type="hidden" />
+
+        <div class="field">
+          <label for="editClass">Class</label>
+          <select id="editClass" required></select>
+        </div>
+
+        <div class="field">
+          <label for="editTitle">Assignment Name</label>
+          <input id="editTitle" type="text" maxlength="80" required />
+        </div>
+
+        <div class="field">
+          <label for="editDue">Due Date</label>
+          <input id="editDue" type="date" required />
+        </div>
+
+        <div class="field">
+          <label for="editDueTime">Due Time</label>
+          <input id="editDueTime" type="time" />
+        </div>
+
+        <div class="field">
+          <label for="editNotes">Notes</label>
+          <input id="editNotes" type="text" maxlength="120" />
+        </div>
+
+        <div class="field">
+          <label class="invisible">Save</label>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
